@@ -1,0 +1,33 @@
+title: Shell or Script Interpreter Started by the WMI Provider Host
+id: e302f701-ebe3-4432-82f3-76958dab5c66
+status: test
+description: WmiPrvSE.exe starting a shell, script host or commonly abused Windows binary. This is what WMI process
+  creation looks like on the target, even when the request came from inside a script or from another computer.
+references:
+- https://attack.mitre.org/techniques/T1047/
+author: Praveen
+date: '2026-12-20'
+tags:
+- attack.execution
+- attack.t1047
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  sel_parent:
+    ParentImage|endswith: \WmiPrvSE.exe
+  sel_child:
+    Image|endswith:
+    - \cmd.exe
+    - \powershell.exe
+    - \pwsh.exe
+    - \wscript.exe
+    - \cscript.exe
+    - \mshta.exe
+    - \rundll32.exe
+    - \regsvr32.exe
+    - \certutil.exe
+  condition: sel_parent and sel_child
+falsepositives:
+- Management and monitoring tools (SCCM, RMM agents) that run scripts over WMI. Baseline by command line and host.
+level: high

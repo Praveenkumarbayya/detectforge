@@ -562,6 +562,46 @@
   {
     "Computer": "WS-001",
     "User": "",
+    "Image": "C:\\Windows\\System32\\cmd.exe",
+    "CommandLine": "cmd.exe /c C:\\Users\\Public\\p.exe",
+    "ParentImage": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+    "ParentCommandLine": "",
+    "OriginalFileName": "",
+    "Sample": "proc_wmi_spawns_shell/should_match"
+  },
+  {
+    "Computer": "WS-001",
+    "User": "",
+    "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "CommandLine": "powershell -File C:\\Users\\Public\\a.ps1",
+    "ParentImage": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+    "ParentCommandLine": "",
+    "OriginalFileName": "",
+    "Sample": "proc_wmi_spawns_shell/should_match"
+  },
+  {
+    "Computer": "WS-001",
+    "User": "LAB\\user",
+    "Image": "C:\\Windows\\System32\\notepad.exe",
+    "CommandLine": "notepad.exe",
+    "ParentImage": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+    "ParentCommandLine": "C:\\WINDOWS\\system32\\wbem\\wmiprvse.exe -secured -Embedding",
+    "OriginalFileName": "",
+    "Sample": "proc_wmi_spawns_shell/should_not_match"
+  },
+  {
+    "Computer": "WS-001",
+    "User": "",
+    "Image": "C:\\Windows\\System32\\cmd.exe",
+    "CommandLine": "cmd.exe /c dir",
+    "ParentImage": "C:\\Windows\\explorer.exe",
+    "ParentCommandLine": "",
+    "OriginalFileName": "",
+    "Sample": "proc_wmi_spawns_shell/should_not_match"
+  },
+  {
+    "Computer": "WS-001",
+    "User": "",
     "Image": "C:\\Windows\\System32\\wbem\\WMIC.exe",
     "CommandLine": "wmic /node:192.0.2.15 process call create \"cmd.exe /c C:\\Users\\Public\\p.exe\"",
     "ParentImage": "",

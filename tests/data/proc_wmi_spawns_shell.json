@@ -1,0 +1,28 @@
+{
+  "should_match": [
+    {
+      "Image": "C:\\Windows\\System32\\cmd.exe",
+      "CommandLine": "cmd.exe /c C:\\Users\\Public\\p.exe",
+      "ParentImage": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe"
+    },
+    {
+      "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "CommandLine": "powershell -File C:\\Users\\Public\\a.ps1",
+      "ParentImage": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe"
+    }
+  ],
+  "should_not_match": [
+    {
+      "Image": "C:\\Windows\\System32\\notepad.exe",
+      "CommandLine": "notepad.exe",
+      "ParentImage": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+      "ParentCommandLine": "C:\\WINDOWS\\system32\\wbem\\wmiprvse.exe -secured -Embedding",
+      "User": "LAB\\user"
+    },
+    {
+      "Image": "C:\\Windows\\System32\\cmd.exe",
+      "CommandLine": "cmd.exe /c dir",
+      "ParentImage": "C:\\Windows\\explorer.exe"
+    }
+  ]
+}

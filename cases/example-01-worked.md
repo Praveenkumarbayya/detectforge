@@ -117,8 +117,8 @@ By their logic, existing DetectForge rules match all three actions. I checked th
 | 3 | `proc_reg_run_key.yml` | 71 |
 
 **Possible improvement:** the WMI rule reads the command line, so it could miss WMI called from inside a script or a custom program.
-A second rule could look for the result instead: a process whose parent is `WmiPrvSE.exe`. Only row 40 matched that in this window,
-but management tools also do this, so it needs tuning before use.
+A new rule, `proc_wmi_spawns_shell.yml`, looks for the result instead: `WmiPrvSE.exe` starting a shell or script host. It would
+not alert on row 40, because Notepad is left out to limit noise, so it adds cover for other WMI attacks, not this one.
 
 ---
 

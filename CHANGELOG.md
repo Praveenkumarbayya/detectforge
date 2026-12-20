@@ -8,10 +8,17 @@ showed, why it mattered, and what changed.
 ### Sentinel rules could not run as generated (fixed offline)
 * **Found by:** reviewing the Sentinel output before a first deployment. Every rule queried `SysmonProcessCreate`, but
   nothing in the repo created that function.
-* **Change:** `python -m detectforge sentinel` now builds the workspace, custom table, parser and 16 analytics rules as ARM
+* **Change:** `python -m detectforge sentinel` now builds the workspace, custom table, parser and 17 analytics rules as ARM
   templates, plus sanitised replay events. `lab/sentinel/deploy.sh` deploys them.
 * **Tests:** every field a rule reads must exist in the uploaded table, and each rule must match only its malicious samples.
 * **Not yet proven:** no live Sentinel deployment has been run.
+
+### `proc_wmi_spawns_shell`: new rule for the result of WMI execution
+* **Found by:** the AI-assisted worked example (`cases/example-01-worked.md`). The existing WMI rule reads the requesting
+  command line, so it misses WMI called from inside a script or from another computer.
+* **Change:** alert when `WmiPrvSE.exe` starts a shell, script host or commonly abused Windows binary.
+* **Known limit:** other children are ignored to keep noise down. The lab's WMI-started Notepad is kept as a
+  `should_not_match` sample, and the older rule still catches that run. Not yet validated on live telemetry.
 
 ### Investigation helpers added
 * `lab/collect-evidence.ps1` (Splunk export) and `lab/pcap-triage.ps1` (PCAP facts). Output goes to the git-ignored

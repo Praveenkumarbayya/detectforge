@@ -712,6 +712,52 @@
     {
       "type": "Microsoft.SecurityInsights/alertRules",
       "apiVersion": "2024-03-01",
+      "name": "e302f701-ebe3-4432-82f3-76958dab5c66",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "DetectForge - Shell or Script Interpreter Started by the WMI Provider Host",
+        "description": "WmiPrvSE.exe starting a shell, script host or commonly abused Windows binary. This is what WMI process creation looks like on the target, even when the request came from inside a script or from another computer.",
+        "severity": "High",
+        "enabled": true,
+        "query": "SysmonProcessCreate\n| where ParentImage endswith \"\\\\WmiPrvSE.exe\" and (Image endswith \"\\\\cmd.exe\" or Image endswith \"\\\\powershell.exe\" or Image endswith \"\\\\pwsh.exe\" or Image endswith \"\\\\wscript.exe\" or Image endswith \"\\\\cscript.exe\" or Image endswith \"\\\\mshta.exe\" or Image endswith \"\\\\rundll32.exe\" or Image endswith \"\\\\regsvr32.exe\" or Image endswith \"\\\\certutil.exe\")",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT15M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "tactics": [
+          "Execution"
+        ],
+        "techniques": [
+          "T1047"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Host",
+            "fieldMappings": [
+              {
+                "identifier": "HostName",
+                "columnName": "Computer"
+              }
+            ]
+          },
+          {
+            "entityType": "Process",
+            "fieldMappings": [
+              {
+                "identifier": "CommandLine",
+                "columnName": "CommandLine"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
       "name": "5c2b9bd9-fb93-47b3-87c1-8fe25d7ccc82",
       "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
       "kind": "Scheduled",

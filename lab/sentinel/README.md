@@ -1,6 +1,6 @@
 # DetectForge in Microsoft Sentinel
 
-Deploys a workspace, Sentinel, the `SysmonProcessCreate` parser and 16 analytics rules, then replays sanitised
+Deploys a workspace, Sentinel, the `SysmonProcessCreate` parser and 17 analytics rules, then replays sanitised
 Sysmon events so you can watch the rules raise incidents. The two Linux rules and the native brute-force detection are not
 included: the lab collects no Linux logs, and the brute-force detection is written for Splunk.
 

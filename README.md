@@ -3,7 +3,7 @@
 > Write detections like software: **Sigma rules → automated tests → CI → SIEM-ready content → ATT&CK coverage → compliance traceability.**
 > Built by a computing graduate (SC-200, ISO 27001 Lead Auditor) to show the full detection-engineering lifecycle, not just "I installed a SIEM".
 
-![CI](https://img.shields.io/badge/CI-GitHub_Actions-blue) ![Detections](https://img.shields.io/badge/detections-19-green) ![ATT%26CK](https://img.shields.io/badge/ATT%26CK-23_techniques-red) ![Tests](https://img.shields.io/badge/tests-48_passing-brightgreen) ![Lab](https://img.shields.io/badge/lab-live_Splunk_alerts-orange)
+![CI](https://img.shields.io/badge/CI-GitHub_Actions-blue) ![Detections](https://img.shields.io/badge/detections-20-green) ![ATT%26CK](https://img.shields.io/badge/ATT%26CK-23_techniques-red) ![Tests](https://img.shields.io/badge/tests-50_passing-brightgreen) ![Lab](https://img.shields.io/badge/lab-live_Splunk_alerts-orange)
 
 ## Why this exists
 
@@ -54,7 +54,7 @@ python -m detectforge convert      # out/splunk (+ savedsearches.conf alerts), o
 python -m detectforge sentinel     # out/sentinel/deploy: ARM templates + replay events (see lab/sentinel)
 python -m detectforge compliance   # out/TRACEABILITY.md
 python -m detectforge hunt data/scenarios/ransomware_chain.jsonl
-pytest -q                          # 48 tests
+pytest -q                          # 50 tests
 ```
 
 ### Demo output (`hunt`)
@@ -70,12 +70,16 @@ kill chain: initial_access -> execution -> persistence -> defense_evasion -> cre
   >> RECOMMENDED: isolate host, reset user creds, preserve memory image, start IR runbook
 ```
 
-## Detection library (18 Sigma rules + 1 native)
+## Detection library (19 Sigma rules + 1 native)
 
 Phishing macro → encoded PowerShell → certutil download → scheduled-task persistence → LSASS dump → Defender tamper →
 shadow-copy deletion → log clearing, plus rundll32 proxy execution, WMI process creation, RDP enabling, admin-share
 lateral movement, NTDS.dit theft, and Linux reverse-shell and curl|bash droppers. Each rule documents **false positives**
 and maps to MITRE ATT&CK. See `out/COVERAGE.md` for the current gap list (currently 22/28 priority techniques, 78%).
+
+![ATT&CK coverage](docs/screenshots/attack-navigator.png)
+
+*Coverage in ATT&CK Navigator. Blue marks a covered technique; counts such as 2/11 show covered sub-techniques.*
 
 **Native detections** (`detections_native/`): some logic can't be a single-event Sigma rule. The
 **brute-force / password-spray** detection (T1110.001 / T1110.003) counts failed logons (EID 4625) per source over

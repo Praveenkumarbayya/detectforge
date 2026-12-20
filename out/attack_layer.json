@@ -43,8 +43,8 @@
     },
     {
       "techniqueID": "T1047",
-      "score": 1,
-      "comment": "WMI Used to Launch a Process Locally or Remotely"
+      "score": 2,
+      "comment": "Shell or Script Interpreter Started by the WMI Provider Host; WMI Used to Launch a Process Locally or Remotely"
     },
     {
       "techniqueID": "T1053.005",

@@ -1,6 +1,6 @@
 # Detection Coverage Report
 
-* Rules: **19**  |  Distinct techniques: **23**
+* Rules: **20**  |  Distinct techniques: **23**
 * Priority-technique coverage: **22/28 (78%)**
 
 ## Coverage by tactic
@@ -44,6 +44,7 @@
 | Suspicious Encoded PowerShell Command | high | T1059.001, T1027 |
 | Rundll32 Proxy Execution of Script or User-Writable DLL | high | T1218.011 |
 | Windows Event Logs Cleared via wevtutil | high | T1070.001 |
+| Shell or Script Interpreter Started by the WMI Provider Host | high | T1047 |
 | Windows Brute Force or Password Spray (Failed Logon Burst) | high | T1110.001, T1110.003 |
 | Linux Download-and-Execute via curl/wget Piped to Shell | medium | T1105, T1059.004 |
 | Admin Share Mounted or Used for Remote Copy | medium | T1021.002 |
