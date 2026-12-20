@@ -1,8 +1,8 @@
-"""detectforge CLI:  validate | test | coverage | convert | compliance | hunt"""
+"""detectforge CLI:  validate | test | coverage | convert | sentinel | compliance | hunt"""
 from __future__ import annotations
 import argparse, json, sys
 from pathlib import Path
-from . import loader, evaluator, coverage, convert, compliance, hunt, importer, native
+from . import loader, evaluator, coverage, convert, compliance, hunt, importer, native, sentinel
 
 G, R_, Y, X = "\033[32m", "\033[31m", "\033[33m", "\033[0m"
 
@@ -59,6 +59,17 @@ def cmd_convert(a):
           f"skipped, no lab data source: {', '.join(skipped) or 'none'})")
 
 
+def cmd_sentinel(a):
+    if a.events:  # real lab events are not sanitised, so write them next to the (git-ignored) evidence
+        p = Path(a.events).with_name("sentinel-replay.json")
+        rows = sentinel.replay_from_csv(a.events)
+        p.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+        print(f"{len(rows)} events -> {p}")
+        return
+    r = sentinel.export(loader.load_rules(a.rules), a.out, a.tests)
+    print(f"{r['rules']} analytics rules + {r['events']} replay events -> {r['dir']}")
+
+
 def cmd_compliance(a):
     md = compliance.markdown(loader.load_rules(a.rules) + native.load_native(a.native))
     Path(a.out).mkdir(exist_ok=True); Path(a.out, "TRACEABILITY.md").write_text(md); print(md)
@@ -85,6 +96,8 @@ def main(argv=None):
     sp = p.add_subparsers(dest="cmd", required=True)
     for n, f in [("validate", cmd_validate), ("test", cmd_test), ("coverage", cmd_coverage), ("convert", cmd_convert), ("compliance", cmd_compliance)]:
         sp.add_parser(n).set_defaults(fn=f)
+    s = sp.add_parser("sentinel", help="build the Sentinel deployment (ARM templates + replay events)")
+    s.add_argument("--events", help="02_processes.csv from lab/collect-evidence.ps1, to replay your own case"); s.set_defaults(fn=cmd_sentinel)
     h = sp.add_parser("hunt"); h.add_argument("logs"); h.set_defaults(fn=cmd_hunt)
     i = sp.add_parser("import-events", help="add sanitised real events (Splunk JSON export) to a rule's tests")
     i.add_argument("file"); i.add_argument("--rule", required=True); i.add_argument("--kind", default="should_match", choices=["should_match", "should_not_match"])

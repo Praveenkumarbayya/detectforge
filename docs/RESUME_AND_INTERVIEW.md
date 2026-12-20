@@ -4,10 +4,10 @@
 
 ## Resume entry (paste under "Projects")
 
-**DetectForge — Detection-as-Code SOC Pipeline** | Python, Sigma, MITRE ATT&CK, Splunk (SPL), Microsoft Sentinel (KQL), Sysmon, Docker, GitHub Actions | github.com/<you>/detectforge
+**DetectForge — Detection-as-Code SOC Pipeline** | Python, Sigma, MITRE ATT&CK, Splunk (SPL), Microsoft Sentinel (KQL), Sysmon, Docker, GitHub Actions | github.com/Praveenkumarbayya/detectforge
 
 * Engineered a detection-as-code pipeline that compiles **vendor-neutral Sigma rules into Splunk SPL/scheduled alerts and Microsoft Sentinel KQL/analytics rules**, gated by GitHub Actions CI (lint, unit tests, benign-corpus false-positive regression).
-* Authored and tested **19 ATT&CK-mapped detections** (18 Sigma + 1 native SPL aggregation for brute force/password spray) with documented false-positive guidance; **45 automated tests**, zero false positives on a 300-event benign corpus.
+* Authored and tested **19 ATT&CK-mapped detections** (18 Sigma + 1 native SPL aggregation for brute force/password spray) with documented false-positive guidance; **48 automated tests**, zero false positives on a 300-event benign corpus.
 * Built a **home SOC lab** (Windows 11 + Sysmon → Splunk Universal Forwarder → Splunk in Docker) and **deployed the rules as live scheduled alerts**; benign attack simulations triggered exactly the intended alerts, and the real Sysmon events now regression-test the rules in CI.
 * Built an **alert-correlation engine** that clusters alerts per host into kill-chain incidents with risk scoring, reducing 9 raw alerts to 1 prioritised multi-stage incident in a ransomware simulation.
 * Generated **ATT&CK Navigator coverage layers and gap analysis** (78% of a 28-technique priority list) to drive the detection backlog.
@@ -15,7 +15,7 @@
 
 Shorter 2-line version for a crowded CV:
 * Built DetectForge, a CI-tested detection-as-code pipeline (Sigma → Splunk / Sentinel) with 19 ATT&CK-mapped detections, kill-chain alert correlation and NIS2/DORA/ISO 27001 traceability.
-* Deployed the rules as live Splunk alerts in a Sysmon home lab and validated them against real telemetry; 45 automated tests, 0 false positives on a benign corpus.
+* Deployed the rules as live Splunk alerts in a Sysmon home lab and validated them against real telemetry; 48 automated tests, 0 false positives on a benign corpus.
 
 ## LinkedIn headline / About line
 "Aspiring SOC / Detection Engineer | SC-200 | ISO 27001 Lead Auditor | Building detection-as-code (Sigma → Sentinel/Splunk) | Dublin | Seeking Critical Skills sponsorship"
@@ -46,4 +46,4 @@ Shorter 2-line version for a crowded CV:
 * *"Splunk won't open" for weeks.* TCP to port 8000 succeeded, but browsers and curl got "connection reset". Splunk Web was HTTP-only and I was using `https://`. Then no data arrived, because the forwarder still pointed at a retired Splunk VM. Then Sysmon specifically was missing: the forwarder runs as a low-privilege service account and got access denied (errorCode=5) on the Sysmon channel, fixed by adding it to Event Log Readers. Lesson: test each layer separately (TCP, TLS, app, data path, permissions).
 
 ## STAR story (behavioural)
-* **S**: SOCs drown in untested, noisy detections. **T**: Show I can build reliable detections end to end. **A**: Designed DetectForge with CI gates, benign regression, coverage analysis and correlation; validated in a lab. **R**: 19 detections deployed as live Splunk alerts, 45 tests, 0 FPs on the corpus, 5 simulated techniques each raising exactly the intended alert in the lab, 9 alerts → 1 prioritised incident, 78% priority coverage with the gaps driving the roadmap.
+* **S**: SOCs drown in untested, noisy detections. **T**: Show I can build reliable detections end to end. **A**: Designed DetectForge with CI gates, benign regression, coverage analysis and correlation; validated in a lab. **R**: 19 detections deployed as live Splunk alerts, 48 tests, 0 FPs on the corpus, 5 simulated techniques each raising exactly the intended alert in the lab, 9 alerts → 1 prioritised incident, 78% priority coverage with the gaps driving the roadmap.

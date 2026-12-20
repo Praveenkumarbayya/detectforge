@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Raw case exports (host and user names): keep local, publish only the written case file
+cases/evidence/

@@ -3,7 +3,7 @@
 > Write detections like software: **Sigma rules → automated tests → CI → SIEM-ready content → ATT&CK coverage → compliance traceability.**
 > Built by a computing graduate (SC-200, ISO 27001 Lead Auditor) to show the full detection-engineering lifecycle, not just "I installed a SIEM".
 
-![CI](https://img.shields.io/badge/CI-GitHub_Actions-blue) ![Detections](https://img.shields.io/badge/detections-19-green) ![ATT%26CK](https://img.shields.io/badge/ATT%26CK-23_techniques-red) ![Tests](https://img.shields.io/badge/tests-45_passing-brightgreen) ![Lab](https://img.shields.io/badge/lab-live_Splunk_alerts-orange)
+![CI](https://img.shields.io/badge/CI-GitHub_Actions-blue) ![Detections](https://img.shields.io/badge/detections-19-green) ![ATT%26CK](https://img.shields.io/badge/ATT%26CK-23_techniques-red) ![Tests](https://img.shields.io/badge/tests-48_passing-brightgreen) ![Lab](https://img.shields.io/badge/lab-live_Splunk_alerts-orange)
 
 ## Why this exists
 
@@ -44,16 +44,17 @@ flowchart LR
 ## Quick start
 
 ```bash
-git clone <your-repo> && cd detectforge
+git clone https://github.com/Praveenkumarbayya/detectforge.git && cd detectforge
 pip install -r requirements.txt
 
 python -m detectforge validate     # lint gate: ATT&CK tags, UUID, false-positive guidance, tests exist
 python -m detectforge test         # TP/FP unit tests + 300-event benign corpus
 python -m detectforge coverage     # out/COVERAGE.md + out/attack_layer.json (load in ATT&CK Navigator)
 python -m detectforge convert      # out/splunk (+ savedsearches.conf alerts), out/kql, out/sentinel
+python -m detectforge sentinel     # out/sentinel/deploy: ARM templates + replay events (see lab/sentinel)
 python -m detectforge compliance   # out/TRACEABILITY.md
 python -m detectforge hunt data/scenarios/ransomware_chain.jsonl
-pytest -q                          # 43 tests
+pytest -q                          # 48 tests
 ```
 
 ### Demo output (`hunt`)
@@ -143,6 +144,10 @@ in [CHANGELOG.md](CHANGELOG.md). The real Sysmon events for 9 rules are sanitise
 regression-tests against genuine telemetry as well as hand-written samples. The lab's investigation work lives in
 [`cases/`](cases/README.md).
 
+**Investigation helpers** collect evidence and leave the judgement to the analyst:
+[`lab/collect-evidence.ps1`](lab/collect-evidence.ps1) exports a time window from Splunk, and
+[`lab/pcap-triage.ps1`](lab/pcap-triage.ps1) pulls hosts, DNS, HTTP and TLS names from a PCAP.
+
 ## Writing a new detection (the workflow)
 
 1. Copy a file in `rules/`, change the logic, tags, `falsepositives`.
@@ -156,13 +161,13 @@ regression-tests against genuine telemetry as well as hand-written samples. The 
 * **The offline evaluator supports a Sigma subset** (field modifiers, wildcards, and/or/not, `1 of`/`all of`). Aggregations (`count`, `near`) raise `NotImplementedError` instead of silently passing. Aggregation logic lives in `detections_native/` and is validated live in the lab instead.
 * **Test telemetry is mostly hand-written** (modelled on Sysmon EID 1), plus real sanitised Sysmon events from the lab for the rules validated there. A single lab host is not production: real false-positive rates need real enterprise logs.
 * **Lab simulations are benign stand-ins**, not real attack tooling. They reproduce the command lines the rules key on. The original rules (LSASS dump, shadow-copy deletion, etc.) still need validating with Atomic Red Team.
-* **KQL output assumes a `SysmonProcessCreate` parser function** in your Sentinel workspace (configurable in `convert.py`). Field mapping between Sysmon and ASIM/Defender tables would be done with a pySigma processing pipeline.
+* **Sentinel content is tested offline, not yet in a live workspace.** The KQL reads a `SysmonProcessCreate` parser function, which [`lab/sentinel`](lab/sentinel/README.md) deploys with the rules. It replays sample events rather than collecting live ones. Field mapping between Sysmon and ASIM/Defender tables would be done with a pySigma processing pipeline.
 * Compliance mapping is **indicative**, for portfolio/education use, not legal advice.
 * All samples use documentation IP ranges (RFC 5737); no real malware is included.
 
 ## Roadmap
 
-Atomic Red Team validation of the original rules (LSASS, scheduled task, shadow copies), Entra ID sign-in detections, Sigma→Elastic, Sentinel deployment via GitHub Action, MISP/OpenCTI IOC enrichment.
+Atomic Red Team validation of the original rules (LSASS, scheduled task, shadow copies), Entra ID sign-in detections, Sigma→Elastic, live Sentinel collection and deployment via GitHub Action, MISP/OpenCTI IOC enrichment.
 
 ## License
 MIT

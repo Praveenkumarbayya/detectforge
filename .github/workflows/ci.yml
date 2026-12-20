@@ -17,5 +17,6 @@ jobs:
           PYTHONPATH=. python -m detectforge coverage
           PYTHONPATH=. python -m detectforge compliance
           PYTHONPATH=. python -m detectforge convert
+          PYTHONPATH=. python -m detectforge sentinel
       - uses: actions/upload-artifact@v4
         with: { name: detection-content, path: out/ }

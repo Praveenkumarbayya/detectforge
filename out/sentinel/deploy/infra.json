@@ -1,0 +1,199 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "workspaceName": {
+      "type": "string",
+      "defaultValue": "detectforge-law"
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.OperationalInsights/workspaces",
+      "apiVersion": "2022-10-01",
+      "name": "[parameters('workspaceName')]",
+      "location": "[parameters('location')]",
+      "properties": {
+        "sku": {
+          "name": "PerGB2018"
+        },
+        "retentionInDays": 30,
+        "workspaceCapping": {
+          "dailyQuotaGb": 1
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/onboardingStates",
+      "apiVersion": "2024-03-01",
+      "name": "default",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspaceName'))]"
+      ],
+      "properties": {}
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/tables",
+      "apiVersion": "2022-10-01",
+      "name": "[concat(parameters('workspaceName'), '/DetectForgeSysmon_CL')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspaceName'))]"
+      ],
+      "properties": {
+        "schema": {
+          "name": "DetectForgeSysmon_CL",
+          "columns": [
+            {
+              "name": "TimeGenerated",
+              "type": "datetime"
+            },
+            {
+              "name": "EventTime",
+              "type": "datetime"
+            },
+            {
+              "name": "Computer",
+              "type": "string"
+            },
+            {
+              "name": "User",
+              "type": "string"
+            },
+            {
+              "name": "Image",
+              "type": "string"
+            },
+            {
+              "name": "CommandLine",
+              "type": "string"
+            },
+            {
+              "name": "ParentImage",
+              "type": "string"
+            },
+            {
+              "name": "ParentCommandLine",
+              "type": "string"
+            },
+            {
+              "name": "OriginalFileName",
+              "type": "string"
+            },
+            {
+              "name": "Sample",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/savedSearches",
+      "apiVersion": "2020-08-01",
+      "name": "[concat(parameters('workspaceName'), '/SysmonProcessCreate')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.OperationalInsights/workspaces/tables', parameters('workspaceName'), 'DetectForgeSysmon_CL')]"
+      ],
+      "properties": {
+        "category": "DetectForge",
+        "displayName": "SysmonProcessCreate",
+        "functionAlias": "SysmonProcessCreate",
+        "query": "DetectForgeSysmon_CL\n| project TimeGenerated, EventTime, Computer, User, Image, CommandLine, ParentImage, ParentCommandLine, OriginalFileName, Sample",
+        "version": 2
+      }
+    },
+    {
+      "type": "Microsoft.Insights/dataCollectionRules",
+      "apiVersion": "2023-03-11",
+      "name": "detectforge-dcr",
+      "location": "[parameters('location')]",
+      "kind": "Direct",
+      "dependsOn": [
+        "[resourceId('Microsoft.OperationalInsights/workspaces/tables', parameters('workspaceName'), 'DetectForgeSysmon_CL')]"
+      ],
+      "properties": {
+        "streamDeclarations": {
+          "Custom-DetectForgeSysmon": {
+            "columns": [
+              {
+                "name": "EventTime",
+                "type": "datetime"
+              },
+              {
+                "name": "Computer",
+                "type": "string"
+              },
+              {
+                "name": "User",
+                "type": "string"
+              },
+              {
+                "name": "Image",
+                "type": "string"
+              },
+              {
+                "name": "CommandLine",
+                "type": "string"
+              },
+              {
+                "name": "ParentImage",
+                "type": "string"
+              },
+              {
+                "name": "ParentCommandLine",
+                "type": "string"
+              },
+              {
+                "name": "OriginalFileName",
+                "type": "string"
+              },
+              {
+                "name": "Sample",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "destinations": {
+          "logAnalytics": [
+            {
+              "workspaceResourceId": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('workspaceName'))]",
+              "name": "law"
+            }
+          ]
+        },
+        "dataFlows": [
+          {
+            "streams": [
+              "Custom-DetectForgeSysmon"
+            ],
+            "destinations": [
+              "law"
+            ],
+            "transformKql": "source | extend TimeGenerated = now()",
+            "outputStream": "Custom-DetectForgeSysmon_CL"
+          }
+        ]
+      }
+    }
+  ],
+  "outputs": {
+    "dcrId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Insights/dataCollectionRules', 'detectforge-dcr')]"
+    },
+    "immutableId": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Insights/dataCollectionRules', 'detectforge-dcr'), '2023-03-11').immutableId]"
+    },
+    "endpoint": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Insights/dataCollectionRules', 'detectforge-dcr'), '2023-03-11').endpoints.logsIngestion]"
+    }
+  }
+}

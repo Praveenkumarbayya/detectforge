@@ -82,3 +82,36 @@ def test_importer_keeps_shared_profile_paths():
         "CommandLine": "\"C:\\WINDOWS\\system32\\rundll32.exe\" C:\\Users\\Public\\x.dll,Run C:\\Users\\alice\\AppData\\y.dll",
     }])
     assert ev[0]["CommandLine"] == "\"C:\\WINDOWS\\system32\\rundll32.exe\" C:\\Users\\Public\\x.dll,Run C:\\Users\\user\\AppData\\y.dll"
+
+def test_sentinel_templates_cover_windows_rules_and_resolve_the_parser():
+    from detectforge import sentinel
+    win = [r for r in RULES if r["logsource"].get("product") == "windows"]
+    res = sentinel.rules_template(RULES)["resources"]
+    assert {x["name"] for x in res} == {r["id"] for r in win}
+    infra = {x["type"].split("/", 1)[1]: x for x in sentinel.infra_template()["resources"]}
+    assert infra["workspaces/savedSearches"]["properties"]["functionAlias"] == "SysmonProcessCreate"
+    cols = {c["name"] for c in infra["workspaces/tables"]["properties"]["schema"]["columns"]}
+    for x in res:
+        p = x["properties"]
+        assert p["query"].startswith("SysmonProcessCreate\n") and p["tactics"] and p["techniques"]
+        assert all(m["columnName"] in cols for e in p["entityMappings"] for m in e["fieldMappings"])
+    for r in win:  # every field a rule reads must exist in the uploaded table
+        for sel in r["detection"].values():
+            for d in (sel if isinstance(sel, list) else [sel]):
+                if isinstance(d, dict):
+                    assert {k.split("|")[0] for k in d} <= cols, r["_stem"]
+
+def test_sentinel_replay_triggers_each_rule_and_only_on_malicious_samples():
+    from detectforge import sentinel
+    rows = sentinel.replay_from_tests(RULES)
+    for r in sentinel.deployable(RULES):
+        own = [e for e in rows if e["Sample"].startswith(r["_stem"] + "/")]
+        assert own and all(evaluator.matches(r, e) == e["Sample"].endswith("/should_match") for e in own), r["_stem"]
+
+def test_sentinel_replay_from_lab_csv_keeps_the_real_value(tmp_path):
+    from detectforge import sentinel
+    f = tmp_path / "p.csv"
+    f.write_text('time_utc,User,Image,CommandLine\n2026-12-20 17:07:01,"NOT_TRANSLATED\nLAB\\user",C:\\a.exe,a.exe /x\n', encoding="utf-8")
+    assert sentinel.replay_from_csv(f)[0] == {
+        "Computer": "WIN-LAB", "User": "LAB\\user", "Image": "C:\\a.exe", "CommandLine": "a.exe /x", "ParentImage": "",
+        "ParentCommandLine": "", "OriginalFileName": "", "Sample": "lab", "EventTime": "2026-12-20T17:07:01Z"}

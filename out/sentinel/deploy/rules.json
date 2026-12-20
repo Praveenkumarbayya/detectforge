@@ -1,0 +1,759 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "workspaceName": {
+      "type": "string",
+      "defaultValue": "detectforge-law"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "name": "4db95c3b-4dfa-44b6-a755-9a29ff2fd453",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "DetectForge - Admin Share Mounted or Used for Remote Copy",
+        "description": "net use against C$ or ADMIN$, or copying a file to a remote admin share. Attackers use this to stage tools on other hosts before running them remotely (PsExec-style lateral movement).",
+        "severity": "Medium",
+        "enabled": true,
+        "query": "SysmonProcessCreate\n| where (CommandLine contains \"\\\\C$\" or CommandLine contains \"\\\\ADMIN$\") and (CommandLine contains \"net use\" or CommandLine contains \"net.exe use\" or CommandLine contains \"copy\" or CommandLine contains \"xcopy\" or CommandLine contains \"robocopy\" or CommandLine contains \"Copy-Item\")",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT15M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "tactics": [
+          "LateralMovement"
+        ],
+        "techniques": [
+          "T1021"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Host",
+            "fieldMappings": [
+              {
+                "identifier": "HostName",
+                "columnName": "Computer"
+              }
+            ]
+          },
+          {
+            "entityType": "Process",
+            "fieldMappings": [
+              {
+                "identifier": "CommandLine",
+                "columnName": "CommandLine"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "name": "703841a0-f277-4072-8247-6f1b478b45a3",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "DetectForge - Certutil Used to Download or Decode Payloads",
+        "description": "certutil abused as a downloader (-urlcache/-verifyctl) or to decode base64 payloads.",
+        "severity": "High",
+        "enabled": true,
+        "query": "SysmonProcessCreate\n| where Image endswith \"\\\\certutil.exe\" and ((CommandLine contains \"urlcache\" or CommandLine contains \"verifyctl\") or CommandLine contains \"-decode\")",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT15M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "tactics": [
+          "CommandAndControl",
+          "DefenseEvasion"
+        ],
+        "techniques": [
+          "T1105",
+          "T1140"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Host",
+            "fieldMappings": [
+              {
+                "identifier": "HostName",
+                "columnName": "Computer"
+              }
+            ]
+          },
+          {
+            "entityType": "Process",
+            "fieldMappings": [
+              {
+                "identifier": "CommandLine",
+                "columnName": "CommandLine"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "name": "6cd06e25-7967-483a-b2e6-178d4af42c0e",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "DetectForge - Microsoft Defender Real-Time Protection Disabled",
+        "description": "Set-MpPreference used to disable Defender protections or add broad exclusions.",
+        "severity": "High",
+        "enabled": true,
+        "query": "SysmonProcessCreate\n| where (Image endswith \"\\\\powershell.exe\" or Image endswith \"\\\\pwsh.exe\") and (CommandLine contains \"DisableRealtimeMonitoring $true\" or CommandLine contains \"DisableRealtimeMonitoring 1\" or CommandLine contains \"-ExclusionPath\")",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT15M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "tactics": [
+          "DefenseEvasion"
+        ],
+        "techniques": [
+          "T1562"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Host",
+            "fieldMappings": [
+              {
+                "identifier": "HostName",
+                "columnName": "Computer"
+              }
+            ]
+          },
+          {
+            "entityType": "Process",
+            "fieldMappings": [
+              {
+                "identifier": "CommandLine",
+                "columnName": "CommandLine"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "name": "a2989499-cbe0-4e29-bec8-932ccb5664df",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "DetectForge - Local User Account Created via net.exe",
+        "description": "Creation of a local account with 'net user /add' - backdoor account persistence. net.exe re-launches itself as net1.exe with the same command line, so the net1.exe child of net.exe is filtered to give one alert per action. net1.exe run directly (a known way to dodge net.exe-only rules) still alerts.",
+        "severity": "High",
+        "enabled": true,
+        "query": "SysmonProcessCreate\n| where (Image endswith \"\\\\net.exe\" or Image endswith \"\\\\net1.exe\") and (CommandLine contains \"user\" and CommandLine contains \" /add\") and (not((Image endswith \"\\\\net1.exe\" and ParentImage endswith \"\\\\net.exe\")))",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT15M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "tactics": [
+          "Persistence"
+        ],
+        "techniques": [
+          "T1136"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Host",
+            "fieldMappings": [
+              {
+                "identifier": "HostName",
+                "columnName": "Computer"
+              }
+            ]
+          },
+          {
+            "entityType": "Process",
+            "fieldMappings": [
+              {
+                "identifier": "CommandLine",
+                "columnName": "CommandLine"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "name": "f1aefd9b-cf8f-4388-9ecf-8aca06b70733",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "DetectForge - LSASS Memory Dump via comsvcs.dll MiniDump",
+        "description": "Credential dumping using rundll32 + comsvcs.dll MiniDump against the LSASS process.",
+        "severity": "High",
+        "enabled": true,
+        "query": "SysmonProcessCreate\n| where CommandLine contains \"comsvcs\" and CommandLine contains \"MiniDump\"",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT15M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "tactics": [
+          "CredentialAccess"
+        ],
+        "techniques": [
+          "T1003"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Host",
+            "fieldMappings": [
+              {
+                "identifier": "HostName",
+                "columnName": "Computer"
+              }
+            ]
+          },
+          {
+            "entityType": "Process",
+            "fieldMappings": [
+              {
+                "identifier": "CommandLine",
+                "columnName": "CommandLine"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "name": "d8dfd208-57e2-429f-96dc-8009fb7a850c",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "DetectForge - Mshta Executing Remote or Inline Script",
+        "description": "mshta.exe fetching a remote HTA or running inline JavaScript/VBScript - a common signed-binary proxy execution method.",
+        "severity": "High",
+        "enabled": true,
+        "query": "SysmonProcessCreate\n| where Image endswith \"\\\\mshta.exe\" and (CommandLine contains \"http://\" or CommandLine contains \"https://\" or CommandLine contains \"javascript:\" or CommandLine contains \"vbscript:\")",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT15M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "tactics": [
+          "DefenseEvasion",
+          "Execution"
+        ],
+        "techniques": [
+          "T1218"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Host",
+            "fieldMappings": [
+              {
+                "identifier": "HostName",
+                "columnName": "Computer"
+              }
+            ]
+          },
+          {
+            "entityType": "Process",
+            "fieldMappings": [
+              {
+                "identifier": "CommandLine",
+                "columnName": "CommandLine"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "name": "88b359a4-95b1-4d08-b831-e09259b5e87d",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "DetectForge - NTDS.dit Extraction via Ntdsutil or Shadow Copy",
+        "description": "Copying the Active Directory database (ntds.dit), either with ntdsutil \"ifm\" or by reading it from a volume shadow copy. Whoever holds ntds.dit can crack or reuse every domain password hash.",
+        "severity": "High",
+        "enabled": true,
+        "query": "SysmonProcessCreate\n| where (Image endswith \"\\\\ntdsutil.exe\" and CommandLine contains \"ifm\") or (CommandLine contains \"\\\\ntds.dit\" and (CommandLine contains \"copy\" or CommandLine contains \"esentutl\" or CommandLine contains \"HarddiskVolumeShadowCopy\"))",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT15M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "tactics": [
+          "CredentialAccess"
+        ],
+        "techniques": [
+          "T1003"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Host",
+            "fieldMappings": [
+              {
+                "identifier": "HostName",
+                "columnName": "Computer"
+              }
+            ]
+          },
+          {
+            "entityType": "Process",
+            "fieldMappings": [
+              {
+                "identifier": "CommandLine",
+                "columnName": "CommandLine"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "name": "61a423ab-3db3-46ac-a8d8-a389ec9a4687",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "DetectForge - Office Application Spawning Script Interpreter or Shell",
+        "description": "Word/Excel/PowerPoint/Outlook spawning cmd, PowerShell or script hosts - typical of macro-based phishing.",
+        "severity": "High",
+        "enabled": true,
+        "query": "SysmonProcessCreate\n| where (ParentImage endswith \"\\\\winword.exe\" or ParentImage endswith \"\\\\excel.exe\" or ParentImage endswith \"\\\\powerpnt.exe\" or ParentImage endswith \"\\\\outlook.exe\") and (Image endswith \"\\\\cmd.exe\" or Image endswith \"\\\\powershell.exe\" or Image endswith \"\\\\wscript.exe\" or Image endswith \"\\\\cscript.exe\" or Image endswith \"\\\\mshta.exe\")",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT15M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "tactics": [
+          "InitialAccess",
+          "Execution"
+        ],
+        "techniques": [
+          "T1204",
+          "T1566"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Host",
+            "fieldMappings": [
+              {
+                "identifier": "HostName",
+                "columnName": "Computer"
+              }
+            ]
+          },
+          {
+            "entityType": "Process",
+            "fieldMappings": [
+              {
+                "identifier": "CommandLine",
+                "columnName": "CommandLine"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "name": "0e8d0ba2-5f08-4013-8e54-4a873edb4d68",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "DetectForge - Suspicious Encoded PowerShell Command",
+        "description": "PowerShell launched with an encoded command, a staple of malware loaders and hands-on-keyboard intrusion.",
+        "severity": "High",
+        "enabled": true,
+        "query": "SysmonProcessCreate\n| where (Image endswith \"\\\\powershell.exe\" or Image endswith \"\\\\pwsh.exe\") and (CommandLine contains \" -enc \" or CommandLine contains \" -EncodedCommand \" or CommandLine contains \" -ec \") and (not(ParentImage endswith \"\\\\ccmexec.exe\"))",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT15M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "tactics": [
+          "Execution",
+          "DefenseEvasion"
+        ],
+        "techniques": [
+          "T1027",
+          "T1059"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Host",
+            "fieldMappings": [
+              {
+                "identifier": "HostName",
+                "columnName": "Computer"
+              }
+            ]
+          },
+          {
+            "entityType": "Process",
+            "fieldMappings": [
+              {
+                "identifier": "CommandLine",
+                "columnName": "CommandLine"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "name": "356fb921-bcaa-4cca-9f51-356a8eb05dfe",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "DetectForge - Remote Desktop Enabled via Registry or Firewall Command",
+        "description": "Turning on RDP from the command line, either by setting fDenyTSConnections to 0 or by opening the Remote Desktop firewall rule group. Attackers do this before lateral movement or hands-on-keyboard access.",
+        "severity": "Medium",
+        "enabled": true,
+        "query": "SysmonProcessCreate\n| where ((CommandLine contains \"fDenyTSConnections\" and CommandLine contains \"0\") and (CommandLine contains \"reg add\" or CommandLine contains \"reg.exe add\" or CommandLine contains \"Set-ItemProperty\" or CommandLine contains \"New-ItemProperty\")) or (CommandLine contains \"netsh\" and CommandLine contains \"firewall\" and CommandLine contains \"remote desktop\" and CommandLine contains \"enable\")",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT15M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "tactics": [
+          "LateralMovement",
+          "DefenseEvasion"
+        ],
+        "techniques": [
+          "T1021",
+          "T1112"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Host",
+            "fieldMappings": [
+              {
+                "identifier": "HostName",
+                "columnName": "Computer"
+              }
+            ]
+          },
+          {
+            "entityType": "Process",
+            "fieldMappings": [
+              {
+                "identifier": "CommandLine",
+                "columnName": "CommandLine"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "name": "eeed27be-6c9a-4e1c-b615-a5438c30f40d",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "DetectForge - Registry Run Key Persistence via reg.exe",
+        "description": "A new value written to a Run/RunOnce autostart key using reg.exe.",
+        "severity": "Medium",
+        "enabled": true,
+        "query": "SysmonProcessCreate\n| where Image endswith \"\\\\reg.exe\" and CommandLine contains \"add\" and (CommandLine contains \"\\\\CurrentVersion\\\\Run\" or CommandLine contains \"\\\\CurrentVersion\\\\RunOnce\")",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT15M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "tactics": [
+          "Persistence",
+          "PrivilegeEscalation"
+        ],
+        "techniques": [
+          "T1547"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Host",
+            "fieldMappings": [
+              {
+                "identifier": "HostName",
+                "columnName": "Computer"
+              }
+            ]
+          },
+          {
+            "entityType": "Process",
+            "fieldMappings": [
+              {
+                "identifier": "CommandLine",
+                "columnName": "CommandLine"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "name": "67887dfe-ab32-49c7-aa24-999df64f13aa",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "DetectForge - Rundll32 Proxy Execution of Script or User-Writable DLL",
+        "description": "rundll32.exe running inline JavaScript, or loading a DLL from a user-writable folder (AppData, Temp, Public, ProgramData). Both are common ways to run malicious code through a signed Windows binary.",
+        "severity": "High",
+        "enabled": true,
+        "query": "SysmonProcessCreate\n| where Image endswith \"\\\\rundll32.exe\" and ((CommandLine contains \"javascript:\" or CommandLine contains \"mshtml,RunHTMLApplication\") or ((CommandLine contains \"\\\\AppData\\\\\" or CommandLine contains \"\\\\Temp\\\\\" or CommandLine contains \"\\\\Users\\\\Public\\\\\" or CommandLine contains \"\\\\ProgramData\\\\\") and (not((CommandLine contains \"\\\\AppData\\\\Local\\\\Microsoft\\\\Teams\\\\\" or CommandLine contains \"\\\\AppData\\\\Local\\\\Microsoft\\\\OneDrive\\\\\")))))",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT15M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "tactics": [
+          "DefenseEvasion"
+        ],
+        "techniques": [
+          "T1218"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Host",
+            "fieldMappings": [
+              {
+                "identifier": "HostName",
+                "columnName": "Computer"
+              }
+            ]
+          },
+          {
+            "entityType": "Process",
+            "fieldMappings": [
+              {
+                "identifier": "CommandLine",
+                "columnName": "CommandLine"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "name": "cc53268d-ede3-4d49-8cea-c6b1d00ed34d",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "DetectForge - Scheduled Task Created Pointing to User-Writable Path",
+        "description": "Persistence via schtasks /create where the task runs a binary/script from Temp, AppData, ProgramData or Public.",
+        "severity": "Medium",
+        "enabled": true,
+        "query": "SysmonProcessCreate\n| where Image endswith \"\\\\schtasks.exe\" and CommandLine contains \"/create\" and (CommandLine contains \"\\\\AppData\\\\\" or CommandLine contains \"\\\\Temp\\\\\" or CommandLine contains \"\\\\ProgramData\\\\\" or CommandLine contains \"\\\\Users\\\\Public\\\\\")",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT15M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "tactics": [
+          "Persistence",
+          "Execution"
+        ],
+        "techniques": [
+          "T1053"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Host",
+            "fieldMappings": [
+              {
+                "identifier": "HostName",
+                "columnName": "Computer"
+              }
+            ]
+          },
+          {
+            "entityType": "Process",
+            "fieldMappings": [
+              {
+                "identifier": "CommandLine",
+                "columnName": "CommandLine"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "name": "4e1530ac-5a67-4bb0-b69e-0d65e80bf5e1",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "DetectForge - Shadow Copy / Backup Deletion (Ransomware Precursor)",
+        "description": "Deletion of volume shadow copies or backup catalogs, or disabling recovery, right before encryption.",
+        "severity": "High",
+        "enabled": true,
+        "query": "SysmonProcessCreate\n| where (CommandLine contains \"vssadmin\" and CommandLine contains \"delete\" and CommandLine contains \"shadows\") or (CommandLine contains \"shadowcopy\" and CommandLine contains \"delete\") or (CommandLine contains \"bcdedit\" and CommandLine contains \"recoveryenabled\" and CommandLine contains \"no\") or (CommandLine contains \"wbadmin\" and CommandLine contains \"delete\" and CommandLine contains \"catalog\")",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT15M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "tactics": [
+          "Impact"
+        ],
+        "techniques": [
+          "T1490"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Host",
+            "fieldMappings": [
+              {
+                "identifier": "HostName",
+                "columnName": "Computer"
+              }
+            ]
+          },
+          {
+            "entityType": "Process",
+            "fieldMappings": [
+              {
+                "identifier": "CommandLine",
+                "columnName": "CommandLine"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "name": "e785ce0b-9b7c-4860-b8b4-72f182ff72fe",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "DetectForge - Windows Event Logs Cleared via wevtutil",
+        "description": "Adversaries clear Security/System logs to remove evidence.",
+        "severity": "High",
+        "enabled": true,
+        "query": "SysmonProcessCreate\n| where Image endswith \"\\\\wevtutil.exe\" and (CommandLine contains \" cl \" or CommandLine contains \" clear-log \")",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT15M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "tactics": [
+          "DefenseEvasion"
+        ],
+        "techniques": [
+          "T1070"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Host",
+            "fieldMappings": [
+              {
+                "identifier": "HostName",
+                "columnName": "Computer"
+              }
+            ]
+          },
+          {
+            "entityType": "Process",
+            "fieldMappings": [
+              {
+                "identifier": "CommandLine",
+                "columnName": "CommandLine"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "name": "5c2b9bd9-fb93-47b3-87c1-8fe25d7ccc82",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "DetectForge - WMI Used to Launch a Process Locally or Remotely",
+        "description": "wmic \"process call create\" or PowerShell Invoke-WmiMethod / Invoke-CimMethod Win32_Process Create. Attackers use WMI to start payloads without a direct parent-child link, and with /node to run them on other hosts.",
+        "severity": "Medium",
+        "enabled": true,
+        "query": "SysmonProcessCreate\n| where (Image endswith \"\\\\wmic.exe\" and (CommandLine contains \"process\" and CommandLine contains \"call\" and CommandLine contains \"create\")) or ((CommandLine contains \"Invoke-WmiMethod\" or CommandLine contains \"Invoke-CimMethod\") and CommandLine contains \"Win32_Process\")",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT15M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "tactics": [
+          "Execution"
+        ],
+        "techniques": [
+          "T1047"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Host",
+            "fieldMappings": [
+              {
+                "identifier": "HostName",
+                "columnName": "Computer"
+              }
+            ]
+          },
+          {
+            "entityType": "Process",
+            "fieldMappings": [
+              {
+                "identifier": "CommandLine",
+                "columnName": "CommandLine"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

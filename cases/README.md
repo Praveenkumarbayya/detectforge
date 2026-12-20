@@ -11,13 +11,18 @@ Only after the report is written: check the answer and add *What I missed*.
 | 2 | Blind purple-team in my own lab | WIN-LAB Sysmon in Splunk (`index=sysmon`, `index=wineventlog`) | ❌ not started (tooling ready) | — |
 | 3 | BOTS v1 scenario + NIS2-style notification draft | Splunk *Boss of the SOC* v1 dataset | ❌ not started | — |
 
+> [`example-01-worked.md`](example-01-worked.md) is an **AI-assisted worked example** from a separate lab run. It shows the method
+> and is not one of the three investigations.
+
 ## Case 1: blind PCAP (no lab needed)
 
 1. On malware-traffic-analysis.net, pick a recent exercise. Download **only** the PCAP and the description. Don't
    open the answers page.
-2. Work in Wireshark: Statistics → Protocol Hierarchy and Conversations; identify the victim (DHCP / NBNS /
+2. Collect the routine facts (it extracts no files and gives no verdict), then read the CSVs in `cases/evidence/`:
+   `powershell -ExecutionPolicy Bypass -File lab\pcap-triage.ps1 C:\Cases\case01\<file>.pcap`
+3. Work in Wireshark: Statistics → Protocol Hierarchy and Conversations; identify the victim (DHCP / NBNS /
    Kerberos); HTTP hosts and TLS SNI; DNS; File → Export Objects. **Hash exports and look them up. Never run them.**
-3. Write the timeline, IOCs and ATT&CK mapping; then compare with the published answer.
+4. Write the timeline, IOCs and ATT&CK mapping; then compare with the published answer.
 
 ## Case 2: blind purple-team (lab tooling is ready)
 
@@ -29,12 +34,14 @@ Only after the report is written: check the answer and add *What I missed*.
    ```
    It runs 3 random techniques from [`lab/purple/simulations.ps1`](../lab/purple/simulations.ps1) at random
    intervals and hides which ones in `C:\Users\Public\case2_answer.b64`.
-3. Treat it as a vague alert ("suspicious activity on WIN-LAB in the last hour"). Investigate in Splunk
+3. Optional: export the evidence, on the host and not in WIN-LAB:
+   `powershell -ExecutionPolicy Bypass -File lab\collect-evidence.ps1 -Case case-02`
+4. Treat it as a vague alert ("suspicious activity on WIN-LAB in the last hour"). Investigate in Splunk
    (http://192.168.56.1:8000). **Don't** start from Activity → Triggered Alerts: the point is to hunt, then check
    whether the alerts agree with you.
-4. Only after the report is written, decode the answer:
+5. Only after the report is written, decode the answer:
    `[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String((gc C:\Users\Public\case2_answer.b64)))`
-5. Anything you missed, or that no DetectForge alert caught → new rule (Part 5).
+6. Anything you missed, or that no DetectForge alert caught → new rule (Part 5).
 
 > The simulation list is in the repo, so you can see *which techniques could* run. The blind part is *which 3 did,
 > when, and in what order*. Don't read the script's output while it runs.

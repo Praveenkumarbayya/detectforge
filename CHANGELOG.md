@@ -3,6 +3,20 @@
 Detection changes driven by real lab telemetry (WIN-LAB → Sysmon → Splunk). Each entry says what real data
 showed, why it mattered, and what changed.
 
+## 2026-12-20
+
+### Sentinel rules could not run as generated (fixed offline)
+* **Found by:** reviewing the Sentinel output before a first deployment. Every rule queried `SysmonProcessCreate`, but
+  nothing in the repo created that function.
+* **Change:** `python -m detectforge sentinel` now builds the workspace, custom table, parser and 16 analytics rules as ARM
+  templates, plus sanitised replay events. `lab/sentinel/deploy.sh` deploys them.
+* **Tests:** every field a rule reads must exist in the uploaded table, and each rule must match only its malicious samples.
+* **Not yet proven:** no live Sentinel deployment has been run.
+
+### Investigation helpers added
+* `lab/collect-evidence.ps1` (Splunk export) and `lab/pcap-triage.ps1` (PCAP facts). Output goes to the git-ignored
+  `cases/evidence/`.
+
 ## 2026-11-09
 
 ### `proc_local_account_create`: duplicate alerts on real telemetry (fixed)
