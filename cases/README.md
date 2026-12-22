@@ -8,11 +8,8 @@ Only after the report is written: check the answer and add *What I missed*.
 | # | Case | Data | Status | Report |
 |---|---|---|---|---|
 | 1 | Blind PCAP investigation | a recent exercise from malware-traffic-analysis.net | ❌ not started | — |
-| 2 | Blind purple-team in my own lab | WIN-LAB Sysmon in Splunk (`index=sysmon`, `index=wineventlog`) | ❌ not started (tooling ready) | — |
+| 2 | Blind purple-team in my own lab | WIN-LAB Sysmon in Splunk (`index=sysmon`, `index=wineventlog`) | ✅ done (3 of 3 techniques found) | [Report](case-02-blind-purple-team.md) |
 | 3 | BOTS v1 scenario + NIS2-style notification draft | Splunk *Boss of the SOC* v1 dataset | ❌ not started | — |
-
-> [`example-01-worked.md`](example-01-worked.md) is an **AI-assisted worked example** from a separate lab run. It shows the method
-> and is not one of the three investigations.
 
 ## Case 1: blind PCAP (no lab needed)
 

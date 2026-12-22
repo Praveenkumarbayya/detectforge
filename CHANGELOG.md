@@ -14,7 +14,7 @@ showed, why it mattered, and what changed.
 * **Not yet proven:** no live Sentinel deployment has been run.
 
 ### `proc_wmi_spawns_shell`: new rule for the result of WMI execution
-* **Found by:** the AI-assisted worked example (`cases/example-01-worked.md`). The existing WMI rule reads the requesting
+* **Found by:** reviewing logs from a WIN-LAB simulation run. The existing WMI rule reads the requesting
   command line, so it misses WMI called from inside a script or from another computer.
 * **Change:** alert when `WmiPrvSE.exe` starts a shell, script host or commonly abused Windows binary.
 * **Known limit:** other children are ignored to keep noise down. The lab's WMI-started Notepad is kept as a

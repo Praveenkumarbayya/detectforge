@@ -4,3 +4,6 @@ __pycache__/
 
 # Raw case exports (host and user names): keep local, publish only the written case file
 cases/evidence/
+
+# Personal study notes
+notes/

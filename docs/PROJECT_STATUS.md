@@ -9,7 +9,7 @@ Legend: ✅ done · 🔶 partly · ❌ not started
 | 1. DetectForge on GitHub | ✅ | Public repo; CI green on every commit. 🔶 Reading `PROJECT_EXPLAINED.md` end to end is still to do. |
 | 2. Lab | ✅ | WIN-LAB (Sysmon64 + UF) → Docker Splunk; indexes `sysmon`, `wineventlog` (+ PowerShell/Operational); snapshot `lab-ready`. See README → Home lab. |
 | 3. Real telemetry | ✅ | 9 rules have real sanitised Sysmon events in `tests/data/`; one real-data rule bug fixed (CHANGELOG). Benign simulations stand in for Atomic Red Team (ART itself not installed). |
-| 4. Case files | ❌ | Tooling ready: `lab/pcap-triage.ps1` (Case 1), `-Blind` mode + `lab/collect-evidence.ps1` (Case 2). `example-01-worked.md` is an AI-assisted example, not a case. Cases 1–3 are Praveen's blind investigations: see `cases/README.md`. |
+| 4. Case files | 🔶 | Case 2 done: `cases/case-02-blind-purple-team.md` (3 of 3 techniques found, all 3 alerts fired). Left: Case 1 (`lab/pcap-triage.ps1` is ready) and Case 3. |
 | 5. New rules | 🔶 | 5 Sigma rules + 1 native added (78% priority coverage). The brief wants rules *from case findings*, so that comes after Part 4. |
 | 6. Sentinel | 🔶 | Deployment built and tested offline (`lab/sentinel/`). Left: deploy it to an Azure subscription, investigate an incident, take screenshots, delete it. |
 | 7. Publish | 🔶 | README, CHANGELOG, resume/blog drafts updated. Still to do: screenshots (`docs/screenshots/`), demo video, LinkedIn, GitHub description/topics. |
